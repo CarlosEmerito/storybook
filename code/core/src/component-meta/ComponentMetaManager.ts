@@ -124,18 +124,22 @@ export class ComponentMetaManager<
   }
 
   /**
-   * The project of the first of `fileNames` that a tsconfig includes. When none is, the inferred
-   * project, which takes the first file.
+   * The project of the first of `fileNames` that a tsconfig includes. Only when no tsconfig lists
+   * any of them, the first that a program already reaches through an import, so a file that one
+   * story's program has pulled in does not take the next story's request away from its own tsconfig.
+   * When none is, the inferred project, which takes the first file.
    */
   getProjectForFiles(fileNames: readonly [string, ...string[]]): P {
-    for (const fileName of fileNames) {
-      const tsconfig = this.findMatchTSConfig(fileName);
-      // Adapted from:
-      // https://github.com/volarjs/volar.js/blob/882cd56d46a13d272f34e451f495d3d62251969a/packages/language-server/lib/project/typescriptProject.ts#L71-L77
-      // Always go through getOrCreateConfiguredProject — never raw map lookup.
-      const project = tsconfig && this.getOrCreateConfiguredProject(tsconfig);
-      if (project) {
-        return project;
+    for (const indirect of [false, true]) {
+      for (const fileName of fileNames) {
+        const tsconfig = this.findMatchTSConfig(fileName, indirect);
+        // Adapted from:
+        // https://github.com/volarjs/volar.js/blob/882cd56d46a13d272f34e451f495d3d62251969a/packages/language-server/lib/project/typescriptProject.ts#L71-L77
+        // Always go through getOrCreateConfiguredProject — never raw map lookup.
+        const project = tsconfig && this.getOrCreateConfiguredProject(tsconfig);
+        if (project) {
+          return project;
+        }
       }
     }
     return this.getOrCreateInferredProject(fileNames[0]);
@@ -174,7 +178,9 @@ export class ComponentMetaManager<
   protected discoverTsConfigsFor(fileLists: readonly (readonly [string, ...string[]])[]): void {
     this.discoverTsConfigsAbove(fileLists.map(([first]) => first));
     this.discoverTsConfigsAbove(
-      fileLists.filter(([first]) => !this.findMatchTSConfig(first)).flatMap(([, ...rest]) => rest)
+      fileLists
+        .filter(([first]) => !this.findMatchTSConfig(first, false))
+        .flatMap(([, ...rest]) => rest)
     );
   }
 
@@ -241,7 +247,7 @@ export class ComponentMetaManager<
   // https://github.com/volarjs/volar.js/blob/882cd56d46a13d272f34e451f495d3d62251969a/packages/language-server/lib/project/typescriptProject.ts#L101-L234
   // ---------------------------------------------------------------------------
 
-  private findMatchTSConfig(filePath: string): string | null {
+  private findMatchTSConfig(filePath: string, indirect = true): string | null {
     const fileName = slash(filePath);
     this.dropChangedConfigs();
 
@@ -419,7 +425,7 @@ export class ComponentMetaManager<
 
     prepareClosestRootCommandLine();
 
-    return findDirectIncludeTsconfig() ?? findIndirectReferenceTsconfig();
+    return findDirectIncludeTsconfig() ?? (indirect ? findIndirectReferenceTsconfig() : null);
   }
 
   /** The files a docs request reads besides its component: the story that asks and the preview. */
