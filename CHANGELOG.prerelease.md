@@ -1,3 +1,13 @@
+## 11.1.0-alpha.3
+
+- All: Replace `semver` with `verkit` - [#35802](https://github.com/storybookjs/storybook/pull/35802), thanks @gameroman!
+- CLI: Write main.mjs instead of main.js for JavaScript projects in init - [#38318](https://github.com/storybookjs/storybook/pull/38318), thanks @JReinhold!
+- Docgen: Document direct props, inherited interfaces and generic type parameters - [#38252](https://github.com/storybookjs/storybook/pull/38252), thanks @kasperpeulen!
+- Skills: Simplify the init, setup and upgrade skills - [#38316](https://github.com/storybookjs/storybook/pull/38316), thanks @kasperpeulen!
+- Telemetry: Track design token tooling packages - [#38315](https://github.com/storybookjs/storybook/pull/38315), thanks @shilman!
+- UI: Show temporary positive border on TestingWidget when tests pass - [#38058](https://github.com/storybookjs/storybook/pull/38058), thanks @danish975!
+- WC: Make code snippet format configurable - [#38259](https://github.com/storybookjs/storybook/pull/38259), thanks @huang-julien!
+
 ## 11.1.0-alpha.2
 
 - Addon MCP: Remove MCP Apps support - [#38137](https://github.com/storybookjs/storybook/pull/38137), thanks @JReinhold!
